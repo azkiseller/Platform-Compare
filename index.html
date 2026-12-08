@@ -62,7 +62,7 @@ border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:c
 header.topbar{position:sticky;justify-content:center;padding:16px 28px}
 header.topbar #r{position:absolute;inset-inline-end:28px;top:50%;transform:translateY(-50%)}
 .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 6px 16px -6px rgba(22,86,245,.5)}
-.brand h1{font-size:18px;font-weight:900;margin:0}.sync{font-size:12px;color:var(--ink-faint)}
+.brand h1{font-size:14px;font-weight:700;margin:0;color:var(--ink-soft,var(--ink-faint))}.brand .tname{font-size:24px;font-weight:900;line-height:1.35;margin-top:2px;color:var(--ink)}@media(max-width:560px){.brand .tname{font-size:20px}}.sync{font-size:12px;color:var(--ink-faint)}
 button.ghost{background:none;border:none;color:var(--ink-soft);font:inherit;font-size:13px;cursor:pointer;padding:0}button.ghost:hover{color:var(--accent-strong)}
 main{max-width:1180px;margin:0 auto;padding:24px 0 0}
 .search{width:100%;background:var(--surface-tint);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:11px 15px;color:var(--ink);font:inherit;font-size:13.5px;margin:0 18px 20px;width:calc(100% - 36px);box-shadow:inset 0 1px 4px rgba(15,72,150,.1)}
@@ -402,7 +402,7 @@ html[data-theme=dark] .lk-site .lk-dd-btn{background:rgba(255,255,255,.06)}
 </button>
 <div id="app">
 <header class="topbar">
- <div class="brand"><div><h1 id="h">مقایسه صفحه کامپیر شرکت‌ها</h1><div class="sync" id="sub">در حال بارگذاری…</div></div></div>
+ <div class="brand"><div><h1 id="h">مقایسه صفحه کامپیر شرکت‌ها</h1><div class="tname" id="sub"></div></div></div>
  <button class="ghost" id="r">↻ بروزرسانی</button>
 </header>
 <nav class="side" id="side" aria-label="نوع وسیله">
@@ -493,7 +493,8 @@ function tabs(){
  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.v===cur;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
  $('cols').setAttribute('aria-labelledby','tab-'+veh);
  $('app').classList.toggle('lk-on',lkOn);$('lookup').hidden=!lkOn;
- if(lkOn){pinned=null;panel(null);focus(null);$('sub').textContent='استعلام خودرو در سه سایت'}
+ $('sub').textContent=lkOn?'استعلام خودرو':v.n;
+ if(lkOn){pinned=null;panel(null);focus(null)}
  document.title='مقایسه صفحه کامپیر شرکت‌ها · '+(lkOn?'استعلام خودرو':v.n);
 }
 function setVeh(v){
@@ -507,7 +508,6 @@ function setVeh(v){
 async function load(silent){
  const v=veh,t=VEH.find(x=>x.k===v),id=++reqId;
  if(!silent){
-  if(!lkOn)$('sub').textContent='در حال بارگذاری…';
   if(cache[v]){rows=cache[v];failed=null;render()}
   else{pinned=null;panel(null);$('cols').innerHTML='<div class="msg" style="grid-column:1/-1">در حال بارگذاری…</div>'}
  }
@@ -518,8 +518,7 @@ async function load(silent){
   if(id!==reqId)return; // در این فاصله تب عوض شده
   const next=raw.filter(x=>{const k=x.site+'|'+x.company_key;if(seen.has(k))return false;seen.add(k);return true});
   rows=next;cache[v]=rows;failed=null;
-  if(!lkOn)$('sub').textContent='روی هر شرکت بزن تا همتایش در سایت‌های دیگر و اختلاف نشان داده شود';
- }catch(e){if(id!==reqId)return;if(silent&&rows.length)return;failed=e.message;$('sub').textContent='ناموفق'}
+ }catch(e){if(id!==reqId)return;if(silent&&rows.length)return;failed=e.message}
  // در به‌روزرسانی خودکار، شرکت انتخاب‌شده و جستجو حفظ می‌شود
  const keep=silent?pinned:null;
  render();
